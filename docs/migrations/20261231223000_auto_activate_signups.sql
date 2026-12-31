@@ -1,5 +1,6 @@
--- Auto-activate member profiles on signup (no administrator approval needed),
--- while keeping email verification enabled for all users after the first admin.
+-- Auto-activate member profiles on signup so new registrations do not require
+-- administrator approval. Combine with disabling "Confirm email" in Supabase
+-- Auth -> Providers -> Email to skip email verification without hitting SMTP limits.
 -- Idempotent: safe to run more than once in Supabase SQL Editor.
 
 CREATE SCHEMA IF NOT EXISTS private;
@@ -32,37 +33,19 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION private.handle_first_user_confirmation()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = auth
-AS $$
-BEGIN
-  PERFORM pg_advisory_xact_lock(hashtext('giapha_os_first_user'));
-  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id <> NEW.id) THEN
-    NEW.email_confirmed_at := NOW();
-    NEW.last_sign_in_at := NOW();
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
 GRANT USAGE ON SCHEMA private TO postgres, supabase_auth_admin, service_role;
 GRANT EXECUTE ON FUNCTION private.handle_new_user() TO postgres, supabase_auth_admin, service_role;
-GRANT EXECUTE ON FUNCTION private.handle_first_user_confirmation() TO postgres, supabase_auth_admin, service_role;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE private.handle_new_user();
 
-DROP TRIGGER IF EXISTS on_auth_user_created_confirm ON auth.users;
-CREATE TRIGGER on_auth_user_created_confirm
-  BEFORE INSERT ON auth.users
-  FOR EACH ROW EXECUTE PROCEDURE private.handle_first_user_confirmation();
+-- Confirm and activate any existing unlocked accounts.
+UPDATE auth.users
+SET email_confirmed_at = COALESCE(email_confirmed_at, NOW())
+WHERE email_confirmed_at IS NULL;
 
--- Activate any existing unlocked accounts waiting for admin approval.
 UPDATE public.profiles
 SET is_active = true
 WHERE is_active = false AND locked_at IS NULL;
