@@ -47,6 +47,9 @@ $$;
 
 REVOKE ALL ON FUNCTION private.handle_new_user() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.handle_first_user_confirmation() FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO supabase_auth_admin;
+GRANT EXECUTE ON FUNCTION private.handle_new_user() TO supabase_auth_admin;
+GRANT EXECUTE ON FUNCTION private.handle_first_user_confirmation() TO supabase_auth_admin;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created

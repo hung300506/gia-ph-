@@ -117,6 +117,16 @@ export default function LoginPage() {
       (err: unknown) => console.error(err)
     )
 
+  const formatAuthError = (authErr: {
+    code?: string | null
+    message?: string | null
+  }) => {
+    const key = authErrorKey(authErr)
+    if (key !== 'unexpectedError') return t(key)
+    const detail = authErr.code || authErr.message
+    return detail ? `${t(key)} (${detail})` : t(key)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setAttempted(true)
@@ -130,7 +140,8 @@ export default function LoginPage() {
         const { error } = await accounts.signIn(email, password)
 
         if (error) {
-          setError(t(authErrorKey(error)))
+          console.error('Sign in failed:', error)
+          setError(formatAuthError(error))
         } else {
           await notifyIfPending()
           router.push(nextPath())
@@ -160,7 +171,8 @@ export default function LoginPage() {
             return
           }
 
-          setError(t(authErrorKey(error)))
+          console.error('Sign up failed:', error)
+          setError(formatAuthError(error))
         } else {
           if (signedIn) {
             await notifyIfPending()
@@ -184,7 +196,8 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setError(t('unexpectedError'))
+      const detail = err instanceof Error ? err.message : ''
+      setError(detail ? `${t('unexpectedError')} (${detail})` : t('unexpectedError'))
       console.error(err)
     } finally {
       setLoading(false)
