@@ -1,5 +1,5 @@
--- Auto-confirm email and auto-activate member profiles on signup so new
--- registrations do not require Gmail verification or administrator approval.
+-- Auto-activate member profiles on signup (no administrator approval needed),
+-- while keeping email verification enabled for all users after the first admin.
 -- Idempotent: safe to run more than once in Supabase SQL Editor.
 
 CREATE SCHEMA IF NOT EXISTS private;
@@ -39,17 +39,18 @@ SECURITY DEFINER
 SET search_path = auth
 AS $$
 BEGIN
-  NEW.email_confirmed_at := COALESCE(NEW.email_confirmed_at, NOW());
-  NEW.last_sign_in_at := COALESCE(NEW.last_sign_in_at, NOW());
+  PERFORM pg_advisory_xact_lock(hashtext('giapha_os_first_user'));
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id <> NEW.id) THEN
+    NEW.email_confirmed_at := NOW();
+    NEW.last_sign_in_at := NOW();
+  END IF;
   RETURN NEW;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION private.handle_new_user() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.handle_first_user_confirmation() FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA private TO supabase_auth_admin;
-GRANT EXECUTE ON FUNCTION private.handle_new_user() TO supabase_auth_admin;
-GRANT EXECUTE ON FUNCTION private.handle_first_user_confirmation() TO supabase_auth_admin;
+GRANT USAGE ON SCHEMA private TO postgres, supabase_auth_admin, service_role;
+GRANT EXECUTE ON FUNCTION private.handle_new_user() TO postgres, supabase_auth_admin, service_role;
+GRANT EXECUTE ON FUNCTION private.handle_first_user_confirmation() TO postgres, supabase_auth_admin, service_role;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -61,11 +62,7 @@ CREATE TRIGGER on_auth_user_created_confirm
   BEFORE INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE private.handle_first_user_confirmation();
 
--- Activate any previously registered unlocked accounts waiting for confirmation/approval.
-UPDATE auth.users
-SET email_confirmed_at = COALESCE(email_confirmed_at, NOW())
-WHERE email_confirmed_at IS NULL;
-
+-- Activate any existing unlocked accounts waiting for admin approval.
 UPDATE public.profiles
 SET is_active = true
 WHERE is_active = false AND locked_at IS NULL;

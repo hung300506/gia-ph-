@@ -356,15 +356,19 @@ BEGIN
 END;
 $$;
 
--- 3. Auto-confirm user (Skip email verification)
+-- 3. Auto-confirm first user (Email verification)
 CREATE OR REPLACE FUNCTION public.handle_first_user_confirmation()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = auth
 AS $$
 BEGIN
-  NEW.email_confirmed_at := COALESCE(NEW.email_confirmed_at, NOW());
-  NEW.last_sign_in_at := COALESCE(NEW.last_sign_in_at, NOW());
+  -- Serialize bootstrap so concurrent signups cannot create two administrators.
+  PERFORM pg_advisory_xact_lock(hashtext('giapha_os_first_user'));
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id <> NEW.id) THEN
+    NEW.email_confirmed_at := NOW();
+    NEW.last_sign_in_at := NOW();
+  END IF;
   RETURN NEW;
 END;
 $$;
