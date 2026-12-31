@@ -688,7 +688,7 @@ export const messages = {
     demoOAuthNotice:
       'Đây là trang demo, vui lòng sử dụng tài khoản demo để truy cập.',
     signupSuccess:
-      'Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung.',
+      'Đăng ký thành công! Bạn có thể đăng nhập để xem gia phả ngay.',
     passwordMismatch: 'Mật khẩu xác nhận không khớp.',
     authInvalidCredentials: 'Tên đăng nhập, email hoặc mật khẩu không đúng.',
     authCallbackFailed:
@@ -2360,7 +2360,7 @@ export const messages = {
     demoOAuthNotice:
       'This is a demo website. Please use the demo account to continue.',
     signupSuccess:
-      'Registration successful! Please wait for an administrator to activate your account.',
+      'Registration successful! You can now log in to view the family tree.',
     passwordMismatch: 'The confirmation password does not match.',
     authInvalidCredentials: 'The username, email or password is incorrect.',
     authCallbackFailed:

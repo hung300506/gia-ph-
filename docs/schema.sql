@@ -349,26 +349,22 @@ BEGIN
   VALUES (
     new.id, 
     CASE WHEN is_first_user THEN 'admin'::public.user_role_enum ELSE 'member'::public.user_role_enum END,
-    CASE WHEN is_first_user THEN true ELSE false END
+    true
   );
 
   RETURN new;
 END;
 $$;
 
--- 3. Auto-confirm first user (Email verification)
+-- 3. Auto-confirm user (Skip email verification)
 CREATE OR REPLACE FUNCTION public.handle_first_user_confirmation()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = auth
 AS $$
 BEGIN
-  -- Serialize bootstrap so concurrent signups cannot create two administrators.
-  PERFORM pg_advisory_xact_lock(hashtext('giapha_os_first_user'));
-  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id <> NEW.id) THEN
-    NEW.email_confirmed_at := NOW();
-    NEW.last_sign_in_at := NOW();
-  END IF;
+  NEW.email_confirmed_at := COALESCE(NEW.email_confirmed_at, NOW());
+  NEW.last_sign_in_at := COALESCE(NEW.last_sign_in_at, NOW());
   RETURN NEW;
 END;
 $$;
