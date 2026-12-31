@@ -8,7 +8,6 @@ import {
   ShieldAlertIcon
 } from '@homielab/vui-react/icons'
 import { Link as VuiLink } from '@homielab/vui-react/link'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import { buttonProps, cx } from '@homielab/vui-react/vui'
 import { m } from 'framer-motion'
 import Link from 'next/link'
@@ -38,11 +37,6 @@ export default function AboutContent({ siteName, inApp }: AboutContentProps) {
     <div className='relative flex min-h-screen flex-col bg-canvas'>
       <div className='absolute top-6 right-6 z-20 flex items-center gap-2'>
         <LanguageSwitcher />
-        <ThemeToggle
-          data-size={undefined}
-          toDarkLabel={t('themeToDark')}
-          toLightLabel={t('themeToLight')}
-        />
       </div>
 
       <Link

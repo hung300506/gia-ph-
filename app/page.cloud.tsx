@@ -1,4 +1,3 @@
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import { headers } from 'next/headers'
 
 import FamilyFront from '@/components/home/FamilyFront'
@@ -73,11 +72,6 @@ export default async function HomePage() {
       />
       <div className='mx-auto flex w-full max-w-6xl items-center justify-end gap-2 px-4 pt-4 sm:px-6 sm:pt-6'>
         <LanguageSwitcher />
-        <ThemeToggle
-          data-size={undefined}
-          toDarkLabel={t('themeToDark')}
-          toLightLabel={t('themeToLight')}
-        />
       </div>
 
       <main className='flex w-full flex-1 flex-col items-center px-4 pt-6 pb-16 sm:px-6 lg:pt-16'>

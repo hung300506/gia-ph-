@@ -37,24 +37,21 @@ export async function deleteMember(
 }
 
 /**
- * Deletes a member on the user's request. `has_relationships`: the member is still linked
- * to others (unlink them first), `refused`: the user may not delete it or it is gone
- * already; nothing was deleted in both cases. A failing data source rejects.
- *
- * The data source refuses a linked member by itself; the check before it is for a
- * database older than that rule, which would delete the links along with the member.
+ * Deletes a member and all of their family relationships on the user's request.
+ * Removing links first satisfies data sources that reject deleting a linked person.
+ * `refused`: the user may not delete it or it is gone already.
  */
 export async function removeMember(
   connector: Pick<Connector, 'gateway' | 'files'>,
   memberId: string
 ): Promise<'deleted' | 'has_relationships' | 'refused'> {
-  if (await relationshipsRepository(connector.gateway).existsFor(memberId))
-    return 'has_relationships'
+  const relationships = relationshipsRepository(connector.gateway)
+  await relationships.removeForPerson(memberId)
   try {
     await deleteMember(connector, memberId)
   } catch (err) {
     if (err instanceof PersonNotDeletedError) return 'refused'
-    // A link added since the check.
+    // A link added concurrently after removeForPerson ran.
     if (err instanceof ConnectorError && err.rule === MEMBER_HAS_RELATIONSHIPS)
       return 'has_relationships'
     throw err

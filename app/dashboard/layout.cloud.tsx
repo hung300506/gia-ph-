@@ -1,6 +1,5 @@
 import { Card } from '@homielab/vui-react/card'
 import { LockIcon } from '@homielab/vui-react/icons'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import React from 'react'
@@ -47,11 +46,6 @@ export default async function DashboardLayout({
             </div>
             <div className='flex items-center gap-3'>
               <LanguageSwitcher />
-              <ThemeToggle
-                data-size={undefined}
-                toDarkLabel={t('themeToDark')}
-                toLightLabel={t('themeToLight')}
-              />
               <div className='w-32'>
                 <CloudConnectorProvider>
                   <LogoutButton />

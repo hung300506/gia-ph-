@@ -1,4 +1,3 @@
-import { THEME_INIT_SCRIPT } from '@homielab/vui-react/vui'
 import { Alegreya } from 'next/font/google'
 import localFont from 'next/font/local'
 
@@ -7,6 +6,9 @@ import type { Locale } from '@/lib/i18n/locales'
 import { TEXT_SIZE_INIT_SCRIPT } from '@/utils/textSize'
 
 import './globals.css'
+
+const LIGHT_THEME_INIT_SCRIPT =
+  "(function(){try{document.documentElement.dataset.theme='light';localStorage.setItem('vui-theme','light')}catch(e){}})()"
 
 // Vietnam UI fonts: Vietnam UI Sans for UI text, Alegreya for headings. The italic file is
 // left out: every page would preload its 68 KB for a few lines that browsers slant themselves.
@@ -33,10 +35,13 @@ export default function RootDocument({
     // html attributes differ from the server render on purpose.
     <html
       lang={lang}
+      data-theme='light'
       className={`${vietnamUiSans.variable} ${alegreya.variable}`}
       suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: LIGHT_THEME_INIT_SCRIPT }}
+        />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }} />
       </head>
       <body className='relative font-sans antialiased'>

@@ -13,7 +13,7 @@ import { useAppConfig } from '@/lib/data/AppConfigProvider'
 import { useData } from '@/lib/data/ConnectorProvider'
 import { familyTree } from '@/lib/data/resources'
 import { useI18n } from '@/lib/i18n/useI18n'
-import { pickDefaultRootId } from '@/utils/treeRoot'
+import { ALL_ROOTS_ID, pickDefaultRootId } from '@/utils/treeRoot'
 import { parseViewMode } from '@/utils/viewMode'
 
 /**
@@ -31,6 +31,7 @@ export default function MembersView() {
   // Without a root in the address, or with one that is gone, open on the earliest ancestor.
   const initialRootId = useMemo(() => {
     if (!data) return null
+    if (rootId === ALL_ROOTS_ID) return ALL_ROOTS_ID
     return rootId && data.persons.some((person) => person.id === rootId)
       ? rootId
       : pickDefaultRootId(data.persons, data.relationships)

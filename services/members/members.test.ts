@@ -110,14 +110,16 @@ describe('removeMember', () => {
     expect(await persons().get(id)).toBeNull()
   })
 
-  test('keeps a member with a relationship', async () => {
+  test('deletes a member together with all of their relationships', async () => {
     const id = await person()
     const child = await person({ full_name: 'Con' })
     await links().create([
       { type: 'biological_child', person_a: id, person_b: child }
     ])
-    expect(await removeMember(db, id)).toBe('has_relationships')
-    expect(await persons().get(id)).not.toBeNull()
+    expect(await removeMember(db, id)).toBe('deleted')
+    expect(await persons().get(id)).toBeNull()
+    expect(await links().existsFor(id)).toBe(false)
+    expect(await persons().get(child)).not.toBeNull()
   })
 
   test('a delete the database refuses is reported, not thrown', async () => {

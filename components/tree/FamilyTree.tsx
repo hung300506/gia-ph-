@@ -303,6 +303,11 @@ export default function FamilyTree({
           handleZoomOut={handleZoomOut}
           handleResetZoom={handleResetZoom}
           handleFit={handleFit}
+          onExpandAll={() => {
+            setChosenLevel(0)
+            collapseStore.reset()
+          }}
+          isAllExpanded={autoCollapseLevel <= 0 && !collapseStore.isTouched(autoCollapsed)}
           isFullscreen={isFullscreen}
           onToggleFullscreen={canFullscreen ? toggleFullscreen : undefined}
           hideExpandButtons={hideExpandButtons}

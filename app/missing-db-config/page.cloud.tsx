@@ -8,7 +8,6 @@ import {
   TerminalIcon
 } from '@homielab/vui-react/icons'
 import { Link as VuiLink } from '@homielab/vui-react/link'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import { buttonProps, cx } from '@homielab/vui-react/vui'
 import { m } from 'framer-motion'
 import Link from 'next/link'
@@ -26,11 +25,6 @@ export default function MissingDBConfigPage() {
     <div className='relative flex min-h-screen flex-col overflow-hidden bg-canvas select-none'>
       <div className='absolute top-6 right-6 z-20 flex items-center gap-2'>
         <LanguageSwitcher />
-        <ThemeToggle
-          data-size={undefined}
-          toDarkLabel={t('themeToDark')}
-          toLightLabel={t('themeToLight')}
-        />
       </div>
 
       <div className='relative z-10 flex w-full flex-1 items-center justify-center px-4 py-12'>

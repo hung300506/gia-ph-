@@ -49,6 +49,12 @@ export function createCollapseStore() {
       base = auto
       nodes = next
       listeners.forEach((listener) => listener())
+    },
+    reset() {
+      base = null
+      nodes = new Set()
+      opened = null
+      listeners.forEach((listener) => listener())
     }
   }
 }

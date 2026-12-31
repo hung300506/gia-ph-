@@ -139,6 +139,13 @@ export function relationshipsRepository(gateway: Gateway) {
       await gateway.remove('relationships', [notNull('id')])
     },
 
+    /** Deletes every link connected to this member. */
+    async removeForPerson(personId: string) {
+      await gateway.remove('relationships', [
+        or(eq('person_a', personId), eq('person_b', personId))
+      ])
+    },
+
     /** Deletes one link; false when no row was deleted. */
     async remove(id: string) {
       const rows = await gateway.remove('relationships', [eq('id', id)])

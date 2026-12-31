@@ -1,11 +1,13 @@
 'use client'
 
+import { Alert } from '@homielab/vui-react/alert'
 import { Button } from '@homielab/vui-react/button'
 import { Dialog, DialogContent } from '@homielab/vui-react/dialog'
 import {
   ArrowLeftIcon,
   ExternalLinkIcon,
   PencilIcon,
+  Trash2Icon,
   XIcon
 } from '@homielab/vui-react/icons'
 import { buttonProps } from '@homielab/vui-react/vui'
@@ -34,6 +36,7 @@ import { useMemberListView } from '@/context/useMemberListView'
 import { withPrivateDetails } from '@/core/members/privateDetails'
 import { Person } from '@/core/types'
 import { useDialogClose } from '@/hooks/useDialogClose'
+import { useDeleteMember } from '@/hooks/useDeleteMember'
 import { useConnector } from '@/lib/data/ConnectorProvider'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { personsRepository, privateDetailsRepository } from '@/repositories'
@@ -49,6 +52,10 @@ export function ModalHeaderActions({
   person,
   onBack,
   onStartEdit,
+  onDelete,
+  isDeleting = false,
+  deleteError,
+  onClearDeleteError,
   onClose
 }: {
   isEditing: boolean
@@ -56,6 +63,10 @@ export function ModalHeaderActions({
   person: Person | null
   onBack: () => void
   onStartEdit: () => void
+  onDelete?: () => void
+  isDeleting?: boolean
+  deleteError?: string | null
+  onClearDeleteError?: () => void
   onClose: () => void
 }) {
   const { t } = useI18n()
@@ -97,6 +108,18 @@ export function ModalHeaderActions({
                   aria-label={t('editMember')}>
                   <span className='hidden sm:inline'>{t('editMember')}</span>
                 </Button>
+                {onDelete && (
+                  <Button
+                    variant='danger'
+                    icon={<Trash2Icon className='block size-4' />}
+                    loading={isDeleting}
+                    onClick={onDelete}
+                    aria-label={t(isDeleting ? 'deletingProfile' : 'deleteProfile')}>
+                    <span className='hidden sm:inline'>
+                      {t(isDeleting ? 'deletingProfile' : 'deleteProfile')}
+                    </span>
+                  </Button>
+                )}
               </>
             )}
           </>
@@ -109,6 +132,27 @@ export function ModalHeaderActions({
         title={t('close')}
         aria-label={t('close')}
       />
+      {deleteError && (
+        <Alert
+          tone='danger'
+          live
+          className='animate-in fade-in slide-in-from-top-2 absolute top-full right-0 z-40 mt-2 w-72 duration-200'>
+          <div className='flex items-start justify-between gap-2'>
+            <p>{deleteError}</p>
+            {onClearDeleteError && (
+              <Button
+                variant='quiet'
+                size='sm'
+                icon={<XIcon className='block size-4' />}
+                onClick={onClearDeleteError}
+                aria-label={t('clearError')}
+                title={t('clearError')}
+                className='shrink-0'
+              />
+            )}
+          </div>
+        </Alert>
+      )}
     </div>
   )
 }
@@ -226,6 +270,15 @@ export default function MemberDetailModal() {
     setIsEditing(false)
   }, [setMemberModalId, setShowCreateMember])
 
+  const {
+    deleteMember,
+    isDeleting,
+    error: deleteError,
+    clearError: clearDeleteError
+  } = useDeleteMember(shownPerson?.id ?? '', closeModal, {
+    redirectToMembers: false
+  })
+
   /** X and Back: through the form while one is open, so it can ask first. */
   const leaveForm = (then: () => void) => {
     if (leaveFormRef.current) leaveFormRef.current(then)
@@ -295,6 +348,7 @@ export default function MemberDetailModal() {
     let timeoutId: NodeJS.Timeout | null = null
     // The member changed or the modal closed: drop any fetch still running
     fetchGuard.invalidate()
+    clearDeleteError()
 
     if (memberId) {
       timeoutId = setTimeout(() => {
@@ -363,6 +417,10 @@ export default function MemberDetailModal() {
           person={shownPerson}
           onBack={() => leaveForm(() => setIsEditing(false))}
           onStartEdit={() => setIsEditing(true)}
+          onDelete={() => void deleteMember()}
+          isDeleting={isDeleting}
+          deleteError={deleteError}
+          onClearDeleteError={clearDeleteError}
           onClose={() => leaveForm(closeModal)}
         />
 

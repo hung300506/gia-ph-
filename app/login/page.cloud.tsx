@@ -7,7 +7,6 @@ import {
   KeyRoundIcon
 } from '@homielab/vui-react/icons'
 import { Seal } from '@homielab/vui-react/seal'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import { buttonProps, cx } from '@homielab/vui-react/vui'
 import { AnimatePresence, m } from 'framer-motion'
 import Link from 'next/link'
@@ -207,11 +206,6 @@ export default function LoginPage() {
         <div className='ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3'>
           <LanguageSwitcher />
           <TextSizeControl />
-          <ThemeToggle
-            data-size={undefined}
-            toDarkLabel={t('themeToDark')}
-            toLightLabel={t('themeToLight')}
-          />
           <Link href='/about' {...quietLink} aria-label={t('about')}>
             <InfoIcon className='size-4' aria-hidden='true' />
             <span className='hidden sm:inline'>{t('about')}</span>

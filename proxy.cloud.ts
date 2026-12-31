@@ -1,23 +1,19 @@
 import { type NextRequest } from 'next/server'
 
 import { updateSession } from '@/connectors/cloud/middleware'
-import { localeFromAcceptLanguage } from '@/lib/i18n/locales'
+import { defaultLocale } from '@/lib/i18n/locales'
 
 const LOCALE_COOKIE = 'locale'
 
 export async function proxy(request: NextRequest) {
-  // First visit: pick the language from the browser once. The request cookie
-  // makes this very page render in it; the response cookie keeps it. A
-  // language chosen later in the app overwrites the cookie.
-  const firstLocale = request.cookies.has(LOCALE_COOKIE)
-    ? null
-    : localeFromAcceptLanguage(request.headers.get('accept-language'))
-  if (firstLocale) request.cookies.set(LOCALE_COOKIE, firstLocale)
+  // Vietnamese-only site: always ensure the locale cookie stays Vietnamese.
+  const needsVietnameseCookie = request.cookies.get(LOCALE_COOKIE)?.value !== defaultLocale
+  if (needsVietnameseCookie) request.cookies.set(LOCALE_COOKIE, defaultLocale)
 
   const response = await updateSession(request)
 
-  if (firstLocale) {
-    response.cookies.set(LOCALE_COOKIE, firstLocale, {
+  if (needsVietnameseCookie) {
+    response.cookies.set(LOCALE_COOKIE, defaultLocale, {
       path: '/',
       maxAge: 31536000,
       sameSite: 'lax'

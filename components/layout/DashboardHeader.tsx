@@ -1,6 +1,5 @@
 'use client'
 
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -46,11 +45,6 @@ export default function DashboardHeader() {
           {/* On phones search and the menu live in the bottom bar */}
           <div className='hidden items-center gap-3 sm:flex'>
             <LanguageSwitcher />
-            <ThemeToggle
-              data-size={undefined}
-              toDarkLabel={t('themeToDark')}
-              toLightLabel={t('themeToLight')}
-            />
           </div>
           <div className='hidden sm:block'>
             <HeaderMenu />

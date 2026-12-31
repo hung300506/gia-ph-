@@ -7,11 +7,15 @@ import { removeMember } from '@/services/members'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 
 /**
- * Deletes a member after a confirmation, then opens the list. `onDeleted` runs
- * once the member is gone, before the list opens; `error` says why a delete was
- * refused.
+ * Deletes a member after a confirmation, then opens the list (unless
+ * `redirectToMembers` is false, e.g. inside a modal). `onDeleted` runs once
+ * the member is gone; `error` says why a delete was refused.
  */
-export function useDeleteMember(memberId: string, onDeleted?: () => void) {
+export function useDeleteMember(
+  memberId: string,
+  onDeleted?: () => void,
+  { redirectToMembers = true }: { redirectToMembers?: boolean } = {}
+) {
   const { t } = useI18n()
   const router = useRouter()
   const connector = useConnector()
@@ -19,6 +23,7 @@ export function useDeleteMember(memberId: string, onDeleted?: () => void) {
   const [error, setError] = useState<string | null>(null)
 
   const deleteMember = async () => {
+    if (!memberId) return
     if (!window.confirm(t('deleteProfileConfirm'))) return
 
     setIsDeleting(true)
@@ -37,7 +42,7 @@ export function useDeleteMember(memberId: string, onDeleted?: () => void) {
       }
       memberSearchCache.clear()
       onDeleted?.()
-      router.push('/dashboard/members')
+      if (redirectToMembers) router.push('/dashboard/members')
     } catch (err) {
       console.error('Delete failed:', err)
       setError(t('memberDeleteError'))

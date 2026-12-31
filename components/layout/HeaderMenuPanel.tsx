@@ -11,7 +11,6 @@ import {
   PopoverContent,
   PopoverTrigger
 } from '@homielab/vui-react/popover'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -20,7 +19,6 @@ import {
   MENU_LINKS,
   type DashboardLink
 } from '@/components/layout/dashboardLinks'
-import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 import type { LazyPopupProps } from '@/components/layout/LazyPopup'
 import TextSizeControl from '@/components/ui/TextSizeControl'
 import { useAppConfig } from '@/lib/data/AppConfigProvider'
@@ -68,15 +66,6 @@ export default function HeaderMenuPanel({
             <p className='truncate text-sm font-medium text-ink'>{userEmail}</p>
           </div>
         )}
-        {/* Phones: the header has no room for these */}
-        <div className='flex items-center gap-2 border-b border-line px-3 py-3 sm:hidden'>
-          <LanguageSwitcher />
-          <ThemeToggle
-            data-size={undefined}
-            toDarkLabel={t('themeToDark')}
-            toLightLabel={t('themeToLight')}
-          />
-        </div>
         <div className='flex items-center justify-between gap-2 border-b border-line px-3 py-2'>
           <span className='text-sm text-ink'>{t('textSize')}</span>
           <TextSizeControl />

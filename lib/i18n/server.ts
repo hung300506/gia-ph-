@@ -1,8 +1,6 @@
-import { cookies } from 'next/headers'
-
 import type { TranslationValues } from './interpolate'
 import {
-  getLocale,
+  defaultLocale,
   getMessages,
   translate,
   type Locale,
@@ -10,8 +8,7 @@ import {
 } from './messages'
 
 export async function getServerLocale(): Promise<Locale> {
-  const cookieStore = await cookies()
-  return getLocale(cookieStore.get('locale')?.value)
+  return defaultLocale
 }
 
 export async function getServerTranslations() {

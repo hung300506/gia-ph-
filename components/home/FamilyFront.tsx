@@ -1,6 +1,5 @@
 import { ArrowRightIcon } from '@homielab/vui-react/icons'
 import { Lotus } from '@homielab/vui-react/lotus'
-import { ThemeToggle } from '@homielab/vui-react/theme-toggle'
 import { buttonProps, cx } from '@homielab/vui-react/vui'
 import Link from 'next/link'
 
@@ -15,7 +14,7 @@ export interface FamilyFrontProps {
   /** The one button: log in, or open the family tree for someone signed in. */
   action: { href: string; label: string }
   aboutLabel: string
-  themeLabels: { toDark: string; toLight: string }
+  themeLabels?: { toDark: string; toLight: string }
 }
 
 /**
@@ -27,8 +26,7 @@ export default function FamilyFront({
   siteName,
   sentence,
   action,
-  aboutLabel,
-  themeLabels
+  aboutLabel
 }: FamilyFrontProps) {
   // A long name in the largest size fills a phone's screen by itself
   const longName = siteName.length > 40
@@ -36,11 +34,6 @@ export default function FamilyFront({
     <div className='flex min-h-dvh flex-col bg-canvas'>
       <div className='flex items-center justify-end gap-2 px-4 pt-4 sm:px-6 sm:pt-6'>
         <LanguageSwitcher />
-        <ThemeToggle
-          data-size={undefined}
-          toDarkLabel={themeLabels.toDark}
-          toLightLabel={themeLabels.toLight}
-        />
       </div>
 
       <main className='flex flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center'>

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 
+import type { Person, Relationship } from '@/core/types'
 import {
+  pickAllRoots,
   pickDefaultRootId,
   resolveRootId,
   ROOT_STORAGE_KEY,
@@ -172,5 +174,70 @@ describe('savedRootAction', () => {
       forget: true
     })
     expect(savedRootAction(null, null, null, exists)).toBeNull()
+  })
+})
+
+describe('pickAllRoots', () => {
+  const fullPerson = (
+    id: string,
+    extra: Partial<Person> = {}
+  ): Person => ({
+    id,
+    full_name: id,
+    gender: 'male',
+    birth_year: null,
+    birth_month: null,
+    birth_day: null,
+    death_year: null,
+    death_month: null,
+    death_day: null,
+    death_lunar_year: null,
+    death_lunar_month: null,
+    death_lunar_day: null,
+    is_deceased: false,
+    is_in_law: false,
+    birth_order: null,
+    generation: null,
+    other_names: null,
+    avatar_url: null,
+    note: null,
+    created_at: '',
+    updated_at: '',
+    ...extra
+  })
+
+  const rel = (
+    type: Relationship['type'],
+    person_a: string,
+    person_b: string
+  ): Relationship => ({
+    id: `${type}-${person_a}-${person_b}`,
+    type,
+    person_a,
+    person_b,
+    note: null,
+    divorced: false,
+    divorce_year: null,
+    created_at: '',
+    updated_at: ''
+  })
+
+  it('picks one root per disconnected branch without duplicating spouses or children', () => {
+    const persons = [
+      fullPerson('a', { generation: 1, birth_year: 1920 }),
+      fullPerson('spouseA', { gender: 'female', is_in_law: true }),
+      fullPerson('childA', { generation: 2 }),
+      fullPerson('branchB', { generation: 1, birth_year: 1940 }),
+      fullPerson('lone')
+    ]
+    const rels = [
+      rel('marriage', 'a', 'spouseA'),
+      rel('biological_child', 'a', 'childA')
+    ]
+    expect(pickAllRoots(persons, rels).map((p) => p.id)).toEqual([
+      'a',
+      'branchB',
+      'lone'
+    ])
   })
 })

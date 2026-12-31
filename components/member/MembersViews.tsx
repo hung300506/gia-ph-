@@ -10,6 +10,8 @@ import { useMemberListView } from '@/context/useMemberListView'
 import { Person, Relationship } from '@/core/types'
 import { useI18n } from '@/lib/i18n/useI18n'
 import {
+  ALL_ROOTS_ID,
+  pickAllRoots,
   pickDefaultRootId,
   resolveRootId,
   ROOT_STORAGE_KEY,
@@ -56,6 +58,14 @@ export default function MembersViews({
     const pMap = new Map<string, Person>()
     persons.forEach((p) => pMap.set(p.id, p))
 
+    if (rootId === ALL_ROOTS_ID) {
+      return {
+        personsMap: pMap,
+        roots: pickAllRoots(persons, relationships),
+        defaultRootId: ALL_ROOTS_ID
+      }
+    }
+
     let finalRootId = rootId
 
     // If no rootId is provided, open on the earliest ancestor
@@ -75,7 +85,10 @@ export default function MembersViews({
     }
   }, [persons, relationships, rootId])
 
-  const activeRootId = resolveRootId(rootId, personsMap, defaultRootId)
+  const activeRootId =
+    rootId === ALL_ROOTS_ID
+      ? ALL_ROOTS_ID
+      : resolveRootId(rootId, personsMap, defaultRootId)
 
   // Restore the root picked earlier whenever the URL names none: on the first
   // render and after a client navigation from a `?rootId=` link.
@@ -85,7 +98,7 @@ export default function MembersViews({
         searchParams.get('rootId'),
         rootId,
         localStorage.getItem(ROOT_STORAGE_KEY),
-        (id) => personsMap.has(id)
+        (id) => id === ALL_ROOTS_ID || personsMap.has(id)
       )
       if (action && 'restore' in action) setRootId(action.restore)
       else if (action) localStorage.removeItem(ROOT_STORAGE_KEY)

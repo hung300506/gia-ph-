@@ -2,6 +2,7 @@
 
 import { Button } from '@homielab/vui-react/button'
 import {
+  ChevronsUpDownIcon,
   Maximize2Icon,
   Minimize2Icon,
   ScanIcon,
@@ -20,6 +21,8 @@ interface TreeToolbarProps extends BaseToolbarProps {
   handleZoomOut: () => void
   handleResetZoom: () => void
   handleFit: () => void
+  onExpandAll?: () => void
+  isAllExpanded?: boolean
   isFullscreen: boolean
   /** Left out where the browser has no full screen: no button then. */
   onToggleFullscreen?: () => void
@@ -32,6 +35,8 @@ type TreeToolbarControlsProps = Pick<
   | 'handleZoomOut'
   | 'handleResetZoom'
   | 'handleFit'
+  | 'onExpandAll'
+  | 'isAllExpanded'
   | 'isFullscreen'
   | 'onToggleFullscreen'
 >
@@ -42,6 +47,8 @@ export function TreeToolbarControls({
   handleZoomOut,
   handleResetZoom,
   handleFit,
+  onExpandAll,
+  isAllExpanded,
   isFullscreen,
   onToggleFullscreen
 }: TreeToolbarControlsProps) {
@@ -84,6 +91,18 @@ export function TreeToolbarControls({
         title={t('fitTree')}
       />
 
+      {onExpandAll && (
+        <Button
+          variant='secondary'
+          icon={<ChevronsUpDownIcon className='block size-4' />}
+          onClick={onExpandAll}
+          aria-pressed={isAllExpanded || undefined}
+          aria-label={t('showAll')}
+          title={t('showAll')}>
+          <span className='hidden sm:inline'>{t('showAll')}</span>
+        </Button>
+      )}
+
       {onToggleFullscreen && (
         <Button
           variant='secondary'
@@ -109,6 +128,8 @@ export default function TreeToolbar({
   handleZoomOut,
   handleResetZoom,
   handleFit,
+  onExpandAll,
+  isAllExpanded,
   isFullscreen,
   onToggleFullscreen,
   ...baseProps
@@ -121,6 +142,8 @@ export default function TreeToolbar({
         handleZoomOut={handleZoomOut}
         handleResetZoom={handleResetZoom}
         handleFit={handleFit}
+        onExpandAll={onExpandAll}
+        isAllExpanded={isAllExpanded}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
       />

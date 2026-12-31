@@ -196,4 +196,21 @@ describe('MemberDetailModal leave confirmation', () => {
     expect(document.querySelector('form')).not.toBeNull()
     expect(nameField()?.value).toBe(TYPED_NAME)
   })
+
+  test('detail view: Delete removes an unlinked member after confirmation and closes the modal', async () => {
+    const person = await openModal({})
+    expect(await page.until(() => headerButton(vi.deleteProfile) !== null)).toBe(
+      true
+    )
+
+    const originalConfirm = window.confirm
+    window.confirm = () => true
+    try {
+      await clickHeader(vi.deleteProfile)
+      expect(await page.until(() => page.dialogs().length === 0)).toBe(true)
+      expect(await personsRepository(db!.gateway).get(person.id)).toBeNull()
+    } finally {
+      window.confirm = originalConfirm
+    }
+  })
 })
